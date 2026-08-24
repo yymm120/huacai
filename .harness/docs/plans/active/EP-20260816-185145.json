@@ -1,0 +1,108 @@
+{
+  "id": "EP-20260816-185145",
+  "title": "众采平台（众筹联采平台）MVP",
+  "description": "基于 prd-writer 落地版 PRD 导入",
+  "tasks": [
+    {
+      "id": "EP-20260816-185145-T001",
+      "title": "发起联采计划",
+      "description": "[计划] 用户填写产品、目标数量、目标价与截止时间，创建联采计划",
+      "status": "pending",
+      "created_at": "2026-08-16T18:51:45.222436",
+      "updated_at": "2026-08-16T18:51:52.358419",
+      "dependencies": [],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260816-185145-T002",
+      "title": "生成计划采购合同",
+      "description": "[合同] 计划创建后自动生成合同，含价格与数量条款，可发送链接给供应商",
+      "status": "pending",
+      "created_at": "2026-08-16T18:51:45.240375",
+      "updated_at": "2026-08-16T18:51:57.995003",
+      "dependencies": [],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260816-185145-T003",
+      "title": "供应商在线签字",
+      "description": "[合同] 供应商通过链接查看并签字同意，合同生效锁定价格",
+      "status": "pending",
+      "created_at": "2026-08-16T18:51:45.267142",
+      "updated_at": "2026-08-16T18:51:45.267142",
+      "dependencies": [],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260816-185145-T004",
+      "title": "加入联采计划",
+      "description": "[加入] 用户填写产品数量与收货地址加入计划并支付",
+      "status": "pending",
+      "created_at": "2026-08-16T18:51:45.282988",
+      "updated_at": "2026-08-16T18:51:45.282988",
+      "dependencies": [],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260816-185145-T005",
+      "title": "入仓代售选择",
+      "description": "[加入] 用户选择送入仓库由华兔电商平台统一代售并提供发货服务",
+      "status": "pending",
+      "created_at": "2026-08-16T18:51:45.306282",
+      "updated_at": "2026-08-16T18:51:45.306282",
+      "dependencies": [],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260816-185145-T006",
+      "title": "募集资金托管",
+      "description": "[募集] 加入即付款，资金托管至募集截止，达标后进入生产期",
+      "status": "pending",
+      "created_at": "2026-08-16T18:51:45.333244",
+      "updated_at": "2026-08-16T18:51:45.333244",
+      "dependencies": [],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260816-185145-T007",
+      "title": "募集失败全额退款",
+      "description": "[募集] 募集未达标时全额退款给所有参与者",
+      "status": "pending",
+      "created_at": "2026-08-16T18:51:45.353938",
+      "updated_at": "2026-08-16T18:51:45.353938",
+      "dependencies": [
+        "EP-20260816-185145-T006"
+      ],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260816-185145-T008",
+      "title": "个人中心",
+      "description": "[我的] 查看我发起的计划、我的合同、我的订单与退款状态",
+      "status": "pending",
+      "created_at": "2026-08-16T18:51:45.371735",
+      "updated_at": "2026-08-16T18:51:45.371735",
+      "dependencies": [],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    }
+  ],
+  "created_at": "2026-08-16T18:51:45.205137",
+  "updated_at": "2026-08-17T15:32:13.992527",
+  "status": "active"
+}

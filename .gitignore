@@ -1,0 +1,19 @@
+# 依赖缓存（不入库）
+.npm-cache/
+.pnpm-store/
+node_modules/
+
+# 外部独立项目（各有自己的 git 仓库，非本项目交付物）
+apps/
+nextjs-commerce-template/
+harness-skill-v2/
+prd-writer-skill/
+html模板/
+
+# Python 编译缓存
+__pycache__/
+*.pyc
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
