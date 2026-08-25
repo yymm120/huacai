@@ -193,3 +193,62 @@ Get-Content -Encoding UTF8 .harness\docs\plans\active\EP-20260817-162304.json
 - prd-writer-skill: https://github.com/Panix22/prd-writer-skill
 - Next.js Commerce 模板: https://vercel.com/templates/next.js/nextjs-commerce（克隆自 github.com/vercel/commerce）
 - 参考页面: Kickstarter 详情 / makuake 首页 / demo.vercel.store/search / next-admin-po / macrozheng-admin(admin/macro123)
+
+---
+
+# Session 2 总结（2026-08-23）：产品库 MVP + git 管理
+
+## 一句话现状
+
+产品库（B2B 采购选品，Excel 驱动）已在 `apps/zhongcai-web` 落地为 MVP 页面，并接入「首页 / 项目列表 / 产品库」导航；`example` 演示项目已删除；项目与应用管理已全部纳入 git 并推送 GitHub。
+
+## 本次会话完成内容
+
+### 1. 产品库页面（基于 example 迭代 → 迁移到 zhongcai-web）
+- **数据驱动**：`lib/excel.ts` 解析 `public/data/产品库配置.xlsx`（sheet：商品数据 / 供应商 / 精选产品 / 促销），3s 轮询刷新；替代 `generate-excel.mjs`。
+- **核心页面** `app/(store)/products/page.tsx` + `components/product-library.tsx`：
+  - 顶部搜索 + 分类 Tab + 筛选抽屉（价格/品类/状态）+ 周期筛选
+  - 精选产品卡片（4 张，SKU 绑定首选供应商报价）
+  - SPU 产品表：图片/品牌/型号/周期/销量/参考价/供应商列表，行内「详情」「查看供应商」「发起采购」
+  - 供应商子表：SKU 明细（规格/单价/起订量/库存/评分），行内「详情」「收藏」「发起采购」
+- **交互细节**：
+  - 查看供应商**单选展开**（同一时刻仅一个 SPU 展开）
+  - 详情浮层：**立即显示**，鼠标移开按钮或浮层后 **1.5s 渐隐消失**（SPU/SKU 详情一致）；SKU「详情」链接 hover 即可触发
+  - 发起采购：两步模态框（选择直接采购/联合采购 → 收集需求/联采信息表单）
+
+### 2. 项目结构变化
+- **删除** `apps/example`（功能已迁移，不再保留）。
+- **zhongcai-web 新增**：`lib/excel.ts`、`lib/types.ts`、`components/{product-library, products-table, featured-cards, procurement-modal, filter-sidebar, product-thumb, sparkline}.tsx`、`public/data/产品库配置.xlsx`；`lib/utils.ts` 并入 `parseRange/inRange`；导航与移动菜单新增「产品库」；新增依赖 `xlsx@0.18.5`。
+
+### 3. git 管理
+- `apps/zhongcai-web` 独立仓库 → 远程 `https://github.com/yymm120/huacai.git`（main，初始提交 `feat: 众采平台初始版本`）。
+- `d:\code\huatu` 根目录独立仓库（本次建立）→ 管理**项目支撑资产**：`.harness/`（文档/计划/模板）、`.tools/`（harness CLI + Python 3.12 运行时）、`.dsh/`（prd-writer skill）、`docs/`（PRD/技术选型）、`AGENTS.md`/`CLAUDE.md`/`DEVELOPMENT.md`/`SESSION_SUMMARY.md`/`.npmrc`。
+- `.gitignore` 排除：`.npm-cache/`、`.pnpm-store/`、`apps/`（独立仓库）、三个外部独立仓库、`html模板/`（蝉妈妈参考素材）、`__pycache__/`、`*.pyc`。
+
+## 常用命令备忘（新增）
+
+```powershell
+# 产品库运行（zhongcai-web）
+cd D:\code\huatu\apps\zhongcai-web
+pnpm dev   # http://localhost:3001，产品库 /products
+
+# 根目录支撑资产仓库推送（需代理 + 凭证）
+cd D:\code\huatu
+git -c http.proxy=http://localhost:7897 push origin main
+
+# 前端依赖安装
+$env:npm_config_cache='D:\code\huatu\.npm-cache'
+pnpm install --store-dir D:\code\huatu\.pnpm-store
+```
+
+## 下一步建议
+
+1. **接入后端**：产品库目前由 Excel 驱动（`lib/excel.ts` 的 `loadExcelData`），采购模态框提交仅 toast；接入真实 API 时替换这两处即可。
+2. **Supabase 数据层（T014）**：沿 Session 1 计划继续，替换 `lib/mock-projects.ts`。
+3. **CI 与 lint**：audit 65/100 待补 Vitest + ESLint + GitHub Actions。
+
+## 环境备注（Session 2 新增确认）
+
+- GitHub HTTPS push 需代理：`git -c http.proxy=http://localhost:7897 -c https.proxy=http://localhost:7897 push`。
+- fine-grained PAT 需授予仓库 `Contents: Read and write` 才能 push；classic token 勾 `repo` 亦可。
+- `d:\code\huatu` 下三个外部项目（nextjs-commerce-template / harness-skill-v2 / prd-writer-skill）是独立 git 仓库，勿嵌套入本仓库。

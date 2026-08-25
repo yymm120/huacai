@@ -3,11 +3,8 @@
 .pnpm-store/
 node_modules/
 
-# 外部独立项目（各有自己的 git 仓库，非本项目交付物）
+# 独立项目（apps/zhongcai-web 有自己的仓库；html模板 为外部参考素材）
 apps/
-nextjs-commerce-template/
-harness-skill-v2/
-prd-writer-skill/
 html模板/
 
 # Python 编译缓存
