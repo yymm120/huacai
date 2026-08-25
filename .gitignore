@@ -3,8 +3,7 @@
 .pnpm-store/
 node_modules/
 
-# 独立项目（apps/zhongcai-web 有自己的仓库；html模板 为外部参考素材）
-apps/
+
 html模板/
 
 # Python 编译缓存

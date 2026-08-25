@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@plugin "@tailwindcss/container-queries";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --animate-fadeIn: fadeIn 0.3s ease-in-out both;
+  --animate-fadeUp: fadeUp 0.4s ease-out both;
+  --animate-carousel: carousel 22s linear infinite;
+  --animate-blink: blink 1.4s both infinite;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes carousel {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes blink {
+    0% {
+      opacity: 0.2;
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.2;
+    }
+  }
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* 炫彩渐变（全站统一主渐变：blue → violet → pink） */
+@utility gradient-bg {
+  background-image: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+}
+
+@utility gradient-text {
+  background-image: linear-gradient(90deg, #2563eb, #7c3aed, #db2777);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 横向滚动容器隐藏滚动条（跑马灯/分类 Tab） */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 文本选中 */
+::selection {
+  background-color: var(--color-indigo-200);
+}
+
+a,
+input,
+button,
+select,
+textarea {
+  @apply focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-neutral-300 focus-visible:ring-offset-0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
