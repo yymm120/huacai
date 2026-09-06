@@ -1,5 +1,8 @@
+"use client";
+
 import { Label } from "components/label";
 import { cn, formatPercent } from "lib/utils";
+import { useProjectDetail } from "./project-detail-context";
 
 export type PlanStatus = "募集中" | "已达标" | "已截止" | "生产中";
 
@@ -35,12 +38,14 @@ const STATUS_STYLE: Record<PlanStatus, string> = {
 };
 
 export function ProjectCard({ project }: { project: ProjectCardProps }) {
+  const { openProject } = useProjectDetail();
   const percent = formatPercent(project.raisedCents, project.goalCents);
   return (
-    <a
-      href={`/projects/${project.id}`}
-      className="group block animate-fadeIn"
-      aria-label={project.title}
+    <button
+      type="button"
+      onClick={() => openProject(project)}
+      className="group block w-full animate-fadeIn text-left"
+      aria-label={`查看 ${project.title} 详情`}
     >
       <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white transition-all duration-300 group-hover:border-neutral-300 group-hover:shadow-lg group-hover:shadow-neutral-900/5">
         {/* 骨架阶段用渐变占位；接入数据后替换为 <Image> */}
@@ -72,6 +77,6 @@ export function ProjectCard({ project }: { project: ProjectCardProps }) {
           />
         </div>
       </div>
-    </a>
+    </button>
   );
 }

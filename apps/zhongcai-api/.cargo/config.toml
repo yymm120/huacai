@@ -1,0 +1,13 @@
+# 本机唯一工具链配置（Windows + GNU）：
+#   - 默认目标 x86_64-pc-windows-gnu（本机无 MSVC 编译器）
+#   - 链接器用 MSYS2 ucrt64 的 gcc
+#   - pq-sys 编译脚本通过 PQ_LIB_DIR 找到 GNU 格式的 libpq.a
+# 参考：项目 DEVELOPMENT.md §9「后端开发规范与军规」
+[build]
+target = "x86_64-pc-windows-gnu"
+
+[target.x86_64-pc-windows-gnu]
+linker = "E:\\msys64\\ucrt64\\bin\\gcc.exe"
+
+[env]
+PQ_LIB_DIR = "C:\\Postgres\\Server\\pgsql\\lib"

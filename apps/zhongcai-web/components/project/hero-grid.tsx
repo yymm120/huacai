@@ -1,6 +1,8 @@
+"use client";
+
 import { Label } from "components/label";
-import { mockProjects } from "lib/mock-projects";
 import { ProjectCardProps } from "components/project/project-card";
+import { useProjectDetail } from "./project-detail-context";
 
 /** Hero 大卡（三宫格主图，Label 居中） */
 function HeroTile({
@@ -10,6 +12,7 @@ function HeroTile({
   project: ProjectCardProps;
   size: "full" | "half";
 }) {
+  const { openProject } = useProjectDetail();
   return (
     <div
       className={
@@ -18,10 +21,11 @@ function HeroTile({
           : "md:col-span-2 md:row-span-1"
       }
     >
-      <a
-        href={`/projects/${project.id}`}
+      <button
+        type="button"
+        onClick={() => openProject(project)}
         className="group relative block aspect-square h-full w-full"
-        aria-label={project.title}
+        aria-label={`查看 ${project.title} 详情`}
       >
         <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white transition-all duration-300 group-hover:border-neutral-300 group-hover:shadow-lg group-hover:shadow-neutral-900/5">
           {/* 骨架阶段用渐变占位；接入数据后替换为 <Image> */}
@@ -35,7 +39,7 @@ function HeroTile({
           amountCents={project.raisedCents}
           position={size === "full" ? "center" : "bottom"}
         />
-      </a>
+      </button>
     </div>
   );
 }

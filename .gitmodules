@@ -1,9 +1,0 @@
-[submodule "harness-skill-v2"]
-	path = harness-skill-v2
-	url = https://github.com/PIGU-PPPgu/harness-skill-v2
-[submodule "prd-writer-skill"]
-	path = prd-writer-skill
-	url = https://github.com/Panix22/prd-writer-skill
-[submodule "nextjs-commerce-template"]
-	path = nextjs-commerce-template
-	url = https://github.com/vercel/commerce

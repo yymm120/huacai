@@ -7,10 +7,11 @@ import {
   ShoppingCartIcon,
   UsersIcon,
 } from "@heroicons/react/24/outline";
+import { useAuth } from "lib/auth-context";
 import { cn } from "lib/utils";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { ReactNode, useEffect, useState } from "react";
 
 const MENU = [
   { href: "/admin", label: "仪表盘", icon: ChartPieIcon },
@@ -22,6 +23,36 @@ const MENU = [
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, loading, logout } = useAuth();
+  const isLoginPage = pathname === "/admin/login";
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+      router.replace("/admin/login");
+    }
+  };
+
+  // 认证守卫：未登录跳登录页；已登录访问登录页则回后台首页
+  useEffect(() => {
+    if (loading) return;
+    if (!user && !isLoginPage) router.replace("/admin/login");
+    if (user && isLoginPage) router.replace("/admin");
+  }, [loading, user, isLoginPage, router]);
+
+  // 会话恢复中，或未登录访问受保护页时，显示全屏骨架避免闪烁
+  if (loading || (!user && !isLoginPage)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-neutral-50">
+        <div className="text-sm text-neutral-400">加载中…</div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-neutral-50">
@@ -75,14 +106,22 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-neutral-200 bg-white/90 px-6 backdrop-blur-md">
           <span className="text-sm text-neutral-500">众采平台管理后台</span>
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => {}}
-              className="rounded-full border border-neutral-200 px-4 py-1.5 text-xs text-neutral-600 transition-colors hover:border-neutral-300 hover:text-black"
-            >
-              通知
-            </button>
+            {user && (
+              <>
+                <span className="hidden text-sm text-neutral-600 sm:block">
+                  {user.phone}
+                </span>
+                <button
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="rounded-full border border-neutral-200 px-4 py-1.5 text-xs text-neutral-600 transition-colors hover:border-neutral-300 hover:text-black disabled:opacity-60"
+                >
+                  {loggingOut ? "退出中…" : "退出"}
+                </button>
+              </>
+            )}
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-200 text-sm text-neutral-700">
-              管
+              {user?.username?.charAt(0)?.toUpperCase() ?? "管"}
             </div>
           </div>
         </header>

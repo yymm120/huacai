@@ -107,3 +107,112 @@ export interface ExcelData {
   columns: TableColumn[];
   products: ProductRow[];
 }
+
+/* ------------------------------------------------------------------ */
+/* 全站数据模型（由 lib/site-data.ts 从「众采配置.xlsx」解析而来）。     */
+/* 金额一律以「分」（cents）整数存储，展示层才格式化（见军规 8.1.5）。   */
+/* ------------------------------------------------------------------ */
+
+/** 联采计划（前台计划卡片 + 后台计划管理共用）。 */
+export interface Plan {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string; // 渐变占位串 / 图片 URL
+  raisedCents: number;
+  goalCents: number;
+  unitPriceCents: number;
+  minQty: number; // 最低联采数量（件）
+  backers: number;
+  daysLeft: number;
+  category: string;
+  status: "募集中" | "已达标" | "已截止" | "生产中";
+  initiator: string;
+  supplierName: string;
+  supplierContact: string;
+  supplierPhone: string;
+  supplierVerified: boolean;
+}
+
+/** 个人订单（个人中心：我的项目 / 订单记录）。 */
+export interface PersonalOrder {
+  id: string;
+  title: string;
+  qty: number;
+  delivery: string;
+  amountCents: number;
+  status: "已付款" | "退款中" | "已退款";
+  source: "发起" | "加入";
+}
+
+/** 后台订单（订单管理页）。 */
+export interface AdminOrder {
+  id: string;
+  plan: string;
+  user: string;
+  qty: number;
+  delivery: string;
+  amountCents: number;
+  status: "已付款" | "已退款" | "退款中";
+}
+
+/** 合同（后台合同管理页）。 */
+export interface Contract {
+  id: string;
+  plan: string;
+  supplier: string;
+  priceCents: number;
+  status: "待发送" | "待签字" | "已生效" | "已拒绝" | "已过期";
+}
+
+/** 合同明细（前台合同详情页，按合同编号匹配）。 */
+export interface ContractDetail {
+  contractId: string;
+  status: string;
+  productName: string;
+  productSpec: string;
+  targetQty: string;
+  unitPriceCents: number;
+  terms: string;
+}
+
+/** 后台用户（用户管理页）。 */
+export interface AdminUser {
+  id: string;
+  phone: string;
+  role: "发起人" | "参与用户";
+  joinedAt: string;
+  orderCount: number;
+  status: "正常" | "已封禁";
+}
+
+/** 仪表盘统计卡片。up：up 上涨 / down 下降 / none 中性。 */
+export interface StatCard {
+  label: string;
+  value: number;
+  trend: string;
+  up: "up" | "down" | "none";
+}
+
+/** 仪表盘待办事项。 */
+export interface TodoItem {
+  id: string;
+  type: string;
+  dot: string; // tailwind 圆点颜色类
+  desc: string;
+  time: string;
+}
+
+/** 全站数据（众采配置.xlsx 的全部解析结果）。 */
+export interface SiteData {
+  profile: { phone: string; daysJoined: number };
+  plans: Plan[];
+  personalOrders: PersonalOrder[];
+  adminOrders: AdminOrder[];
+  contracts: Contract[];
+  contractDetails: ContractDetail[];
+  users: AdminUser[];
+  stats: StatCard[];
+  trendBars: number[];
+  todos: TodoItem[];
+}

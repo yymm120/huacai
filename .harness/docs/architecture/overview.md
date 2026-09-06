@@ -7,11 +7,11 @@
 
 ```
                      ┌──────────────────────────────┐
-                     │         Next.js App          │
-                     │  (App Router, TS, Prisma)    │
-  浏览器 ──HTTPS──▶  │  /plans  /contracts  /orders │──▶ Supabase Auth
-  (用户/供应商)      │  /me     /pay-callback       │──▶ PostgreSQL (Prisma)
-                     │                              │──▶ Supabase Storage
+                     │    zhongcai-web (Next.js)    │
+                     │  (App Router, TS, Tailwind4) │
+  浏览器 ──HTTPS──▶  │  /plans  /contracts  /orders │──▶ zhongcai-api (axum)
+  (用户/供应商)      │  /me     /pay-callback       │      └─▶ PostgreSQL (Diesel)
+                     │  Excel 驱动展示数据          │──▶ 腾讯云短信（验证码）
                      └──────────────┬───────────────┘
                                     │ 支付回调（验签）
                                     ▼
@@ -30,9 +30,9 @@
 | 计划模块 | 发起/浏览/详情/加入，募集进度 | `app/(plans)/` |
 | 合同模块 | 合同生成、发送链接、签字状态机、PDF 导出 | `app/(contracts)/` |
 | 订单/支付模块 | 下单、托管支付、回调验签、退款 | `app/(orders)/`, `lib/pay/` |
-| 用户模块 | 登录/注册、个人中心 | `app/(auth)/`, `app/(me)/` |
+| 用户模块 | 短信验证码登录/注册、个人中心 | `apps/zhongcai-api` auth 模块, `app/(me)/` |
 | 募集结算 | 截止判定、达标/退款触发 | `jobs/`（cron） |
-| 共享层 | Prisma client、支付 SDK、PDF、工具 | `lib/`, `prisma/` |
+| 共享层 | Diesel schema、后端 service/repository、Excel 数据层 | `lib/`, `apps/zhongcai-api/src/` |
 
 ## Data Model
 

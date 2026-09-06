@@ -156,50 +156,6 @@ export function ExplorerSkeleton() {
   );
 }
 
-/* ---------- 计划详情页 ---------- */
-
-export function DetailSkeleton() {
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-hidden="true">
-      <Skeleton className="h-4 w-48" />
-      <div className="mt-4 grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <Skeleton className="aspect-[16/9] w-full rounded-lg" />
-          <Skeleton className="mt-6 h-4 w-24" />
-          <Skeleton className="mt-3 h-9 w-3/4" />
-          <Skeleton className="mt-3 h-4 w-full" />
-          <Skeleton className="mt-2 h-4 w-2/3" />
-          <Skeleton className="mt-8 h-64 w-full rounded-lg" />
-        </div>
-        <div className="lg:col-span-1">
-          <JoinCardSkeleton />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function JoinCardSkeleton() {
-  return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-6" aria-hidden="true">
-      <Skeleton className="h-4 w-16" />
-      <Skeleton className="mt-2 h-8 w-40" />
-      <Skeleton className="mt-4 h-1.5 w-full rounded-full" />
-      <div className="mt-3 flex justify-between">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-3 w-20" />
-        <Skeleton className="h-3 w-16" />
-      </div>
-      <Skeleton className="mt-6 h-10 w-full rounded-full" />
-      <div className="mt-4 space-y-2">
-        <Skeleton className="h-12 w-full rounded-lg" />
-        <Skeleton className="h-12 w-full rounded-lg" />
-      </div>
-      <Skeleton className="mt-5 h-9 w-full rounded-lg" />
-    </div>
-  );
-}
-
 /* ---------- 个人中心 ---------- */
 
 export function TabsListSkeleton() {

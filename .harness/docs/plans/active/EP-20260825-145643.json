@@ -1,0 +1,109 @@
+{
+  "id": "EP-20260825-145643",
+  "title": "全站 Excel 数据驱动改造",
+  "description": "全站展示数据（计划/订单/合同/用户/后台统计）由 众采配置.xlsx 驱动，改 Excel 即生效（3s 轮询），对齐产品库页模式",
+  "tasks": [
+    {
+      "id": "EP-20260825-145643-T001",
+      "title": "数据源与生成脚本",
+      "description": "scripts/build-site-data.mjs 生成 public/data/众采配置.xlsx（配置/计划/订单/合同/用户/后台计划/统计/合同明细 sheet）",
+      "status": "done",
+      "created_at": "2026-08-25T14:56:56.305592",
+      "updated_at": "2026-08-25T15:13:39.539833",
+      "dependencies": [],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260825-145643-T002",
+      "title": "数据访问层",
+      "description": "lib/site-data.ts 解析+类型；lib/use-site-data.ts 客户端3s轮询hook",
+      "status": "done",
+      "created_at": "2026-08-25T14:56:57.422357",
+      "updated_at": "2026-08-25T15:13:39.579511",
+      "dependencies": [
+        "EP-20260825-145643-T001"
+      ],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260825-145643-T003",
+      "title": "前台计划数据接入",
+      "description": "首页/项目列表/详情模态框改由 Excel 计划数据驱动（替换 mock-projects）",
+      "status": "done",
+      "created_at": "2026-08-25T14:56:57.979385",
+      "updated_at": "2026-08-25T15:13:39.608900",
+      "dependencies": [
+        "EP-20260825-145643-T002"
+      ],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260825-145643-T004",
+      "title": "个人中心数据接入",
+      "description": "订单记录/用户信息改由 Excel 驱动（替换 fetchOrders 硬编码）",
+      "status": "done",
+      "created_at": "2026-08-25T14:56:58.361671",
+      "updated_at": "2026-08-25T15:13:39.645323",
+      "dependencies": [
+        "EP-20260825-145643-T002"
+      ],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260825-145643-T005",
+      "title": "后台管理数据接入",
+      "description": "仪表盘统计与计划/订单/合同/用户四管理页改由 Excel 驱动",
+      "status": "done",
+      "created_at": "2026-08-25T14:56:58.769882",
+      "updated_at": "2026-08-25T15:13:39.673589",
+      "dependencies": [
+        "EP-20260825-145643-T002"
+      ],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260825-145643-T006",
+      "title": "合同详情页数据接入",
+      "description": "contracts/[id] 合同正文由 Excel 合同明细驱动",
+      "status": "done",
+      "created_at": "2026-08-25T14:56:59.962227",
+      "updated_at": "2026-08-25T15:13:39.702810",
+      "dependencies": [
+        "EP-20260825-145643-T002"
+      ],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    },
+    {
+      "id": "EP-20260825-145643-T007",
+      "title": "清理与全量验证",
+      "description": "删除 lib/mock-projects.ts、lib/api.ts 死代码；tsc --noEmit + dev server 验证关键页",
+      "status": "done",
+      "created_at": "2026-08-25T14:57:00.591865",
+      "updated_at": "2026-08-25T15:13:39.727901",
+      "dependencies": [
+        "EP-20260825-145643-T003",
+        "EP-20260825-145643-T004",
+        "EP-20260825-145643-T005",
+        "EP-20260825-145643-T006"
+      ],
+      "assignee": null,
+      "branch": null,
+      "pr_url": null
+    }
+  ],
+  "created_at": "2026-08-25T14:56:43.274207",
+  "updated_at": "2026-08-25T14:57:00.591865",
+  "status": "active"
+}

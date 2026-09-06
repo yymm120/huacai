@@ -13,3 +13,9 @@ __pycache__/
 # 系统/编辑器
 .DS_Store
 Thumbs.db
+
+# 敏感连接信息（含数据库密码，禁止入库）
+docs/tech/postgres-setup.md
+apps/zhongcai-api/.env.local
+apps/zhongcai-api/.env.production
+apps/zhongcai-api/.env.staging

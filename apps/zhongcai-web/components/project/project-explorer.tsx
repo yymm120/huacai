@@ -2,11 +2,12 @@
 
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { ProjectCard, ProjectCardProps } from "components/project/project-card";
+import { ExplorerSkeleton } from "components/skeletons";
+import { useSiteData } from "lib/use-site-data";
 import { cn, formatPercent } from "lib/utils";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-
-const CATEGORIES = ["全部", "数码家电", "家居生活", "食品生鲜", "美妆个护"];
+import { toProjectCards } from "./plan-cards";
 
 const SORTS = [
   { key: "latest", label: "最新发布" },
@@ -14,11 +15,22 @@ const SORTS = [
   { key: "progress", label: "募集进度" },
 ];
 
-/** 项目列表页：左侧分类筛选 + 排序，全部同步到 URL。 */
-export function ProjectExplorer({ projects }: { projects: ProjectCardProps[] }) {
+/** 项目列表页：左侧分类筛选 + 排序，全部同步到 URL；数据由 众采配置.xlsx 驱动。 */
+export function ProjectExplorer() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const data = useSiteData();
+
+  const projects = useMemo<ProjectCardProps[]>(
+    () => (data ? toProjectCards(data.plans) : []),
+    [data],
+  );
+  // 分类由数据推导（含「全部」），Excel 里加新分类即出现在筛选栏
+  const categories = useMemo(
+    () => ["全部", ...new Set(projects.map((p) => p.category))],
+    [projects],
+  );
 
   const category = searchParams.get("category") ?? "全部";
   const sort = searchParams.get("sort") ?? "latest";
@@ -78,6 +90,8 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardProps[] }) 
 
   const hasFilters = category !== "全部" || sort !== "latest";
 
+  if (!data) return <ExplorerSkeleton />;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="flex items-end justify-between">
@@ -103,7 +117,7 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardProps[] }) 
             分类
           </h3>
           <ul className="mt-3 space-y-0.5">
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const active = category === cat;
               return (
                 <li key={cat}>
@@ -132,7 +146,7 @@ export function ProjectExplorer({ projects }: { projects: ProjectCardProps[] }) 
         <div className="min-w-0 flex-1">
           {/* 移动端分类胶囊 */}
           <div className="no-scrollbar -mx-4 mb-4 flex items-center gap-2 overflow-x-auto px-4 md:hidden">
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const active = category === cat;
               return (
                 <button

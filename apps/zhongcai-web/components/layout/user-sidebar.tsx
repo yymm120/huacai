@@ -5,15 +5,19 @@ import {
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
   ClockIcon,
+  CubeIcon,
   EnvelopeIcon,
   HeartIcon,
+  HomeIcon,
   InformationCircleIcon,
   PlusIcon,
   QuestionMarkCircleIcon,
   Squares2X2Icon,
+  UserIcon,
 } from "@heroicons/react/24/outline";
 import { cn } from "lib/utils";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useSidebar } from "./sidebar-context";
 
@@ -42,6 +46,13 @@ const DISCOVER_ITEMS: Item[] = [
   },
 ];
 
+/* 移动端专属导航（桌面端导航栏已覆盖这些入口） */
+const MOBILE_NAV_ITEMS: Item[] = [
+  { label: "首页", icon: HomeIcon, href: "/" },
+  { label: "产品库", icon: CubeIcon, href: "/products" },
+  { label: "个人中心", icon: UserIcon, href: "/me" },
+];
+
 const HELP_ITEMS: Item[] = [
   { label: "帮助中心", icon: QuestionMarkCircleIcon, placeholder: true },
   { label: "常见问题", icon: InformationCircleIcon, placeholder: true },
@@ -51,9 +62,11 @@ const HELP_ITEMS: Item[] = [
 function SidebarSection({
   title,
   items,
+  onNavigate,
 }: {
   title?: string;
   items: Item[];
+  onNavigate?: () => void;
 }) {
   return (
     <div className="px-3">
@@ -94,7 +107,7 @@ function SidebarSection({
           return (
             <li key={item.label}>
               {item.href ? (
-                <Link href={item.href} className={className}>
+                <Link href={item.href} onClick={onNavigate} className={className}>
                   {inner}
                 </Link>
               ) : (
@@ -123,17 +136,40 @@ function SidebarSection({
  * 后续若需按页面定制，可在此接收 options 参数并按路由追加分组。
  */
 export function UserSidebarContent() {
-  const { position, switchPosition, setVisible } = useSidebar();
+  const { visible, position, switchPosition, setVisible } = useSidebar();
+
+  // 挂载前保持 SSR 首帧：移动端收起、桌面端展开，避免闪烁
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const open = mounted && visible;
+
+  /** 移动端点击导航后自动收起抽屉（桌面端保持常驻） */
+  const handleNavigate = () => {
+    if (window.matchMedia("(max-width: 1023px)").matches) setVisible(false);
+  };
 
   return (
     <aside
+      aria-label="侧边栏菜单"
       className={cn(
         "fixed top-16 bottom-0 z-40 flex w-56 flex-col border-neutral-200 bg-white",
+        "transition-transform duration-300 ease-in-out will-change-transform",
+        // 移动端抽屉悬浮在内容之上，加阴影营造层级；桌面端常驻无阴影
+        "max-lg:shadow-2xl",
         position === "left" ? "left-0 border-r" : "right-0 border-l",
+        !mounted
+          ? cn("lg:translate-x-0", "max-lg:-translate-x-full")
+          : cn(
+              open
+                ? "translate-x-0"
+                : position === "left"
+                  ? "-translate-x-full"
+                  : "translate-x-full",
+            ),
       )}
     >
       {/* 侧边栏头部：位置切换 + 收起 */}
-      <div className="flex h-12 items-center justify-between border-b border-neutral-200 px-3">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-neutral-200 px-3">
         <span className="pl-2 text-xs font-medium uppercase tracking-widest text-neutral-400">
           功能
         </span>
@@ -162,11 +198,15 @@ export function UserSidebarContent() {
       </div>
 
       <div className="flex-1 overflow-y-auto py-2">
+        {/* 移动端导航入口（桌面端导航栏已覆盖） */}
+        <div className="md:hidden">
+          <SidebarSection title="导航" items={MOBILE_NAV_ITEMS} onNavigate={handleNavigate} />
+        </div>
         <SidebarSection title="我的" items={USER_ITEMS} />
-        <SidebarSection title="发现" items={DISCOVER_ITEMS} />
+        <SidebarSection title="发现" items={DISCOVER_ITEMS} onNavigate={handleNavigate} />
       </div>
 
-      <div className="border-t border-neutral-200 py-3">
+      <div className="shrink-0 border-t border-neutral-200 py-3 max-lg:pb-[max(env(safe-area-inset-bottom),0.75rem)]">
         <SidebarSection title="帮助" items={HELP_ITEMS} />
         <p className="px-5 pt-2 text-[11px] text-neutral-300">
           众采平台 v0.1 · 价格锁定

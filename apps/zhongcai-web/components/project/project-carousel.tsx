@@ -1,5 +1,8 @@
+"use client";
+
 import { Label } from "components/label";
 import { ProjectCardProps } from "components/project/project-card";
+import { useProjectDetail } from "./project-detail-context";
 
 /** 首页热门联采：横向跑马灯轮播（复制 3 份实现无缝循环）。 */
 export function ProjectCarousel({
@@ -7,6 +10,7 @@ export function ProjectCarousel({
 }: {
   projects: ProjectCardProps[];
 }) {
+  const { openProject } = useProjectDetail();
   const items = [...projects, ...projects, ...projects];
 
   return (
@@ -22,10 +26,11 @@ export function ProjectCarousel({
               key={`${project.id}-${i}`}
               className="relative aspect-square h-[30vh] max-h-[275px] w-2/3 max-w-[475px] flex-none md:w-1/3"
             >
-              <a
-                href={`/projects/${project.id}`}
+              <button
+                type="button"
+                onClick={() => openProject(project)}
                 className="group relative block h-full w-full"
-                aria-label={project.title}
+                aria-label={`查看 ${project.title} 详情`}
               >
                 <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white transition-all duration-300 group-hover:border-neutral-300 group-hover:shadow-lg group-hover:shadow-neutral-900/5">
                   <div
@@ -37,7 +42,7 @@ export function ProjectCarousel({
                   title={project.title}
                   amountCents={project.raisedCents}
                 />
-              </a>
+              </button>
             </li>
           ))}
         </ul>

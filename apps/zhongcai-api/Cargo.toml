@@ -1,0 +1,65 @@
+[package]
+name = "zhongcai-api"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# Asynchronous runtime for Rust
+tokio = { version = "1.49.0", features = ["full"] }
+# Main web framework for building APIs
+axum = { version = "0.8", features = ["multipart"] }
+# Tower middleware and HTTP utilities for axum
+tower = { version = "0.5", features = ["timeout", "buffer", "limit"] }
+tower-http = { version = "0.6", features = [
+  "trace",
+  "cors",
+  "fs",
+  "request-id",
+] }
+# JSON serialize and deserialize
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+# Utility to generate uuid
+uuid = { version = "1.20.0", features = ["v4", "v7"] }
+# ORM Database with postgres
+diesel = { version = "2.3", features = ["r2d2", "postgres"] }
+diesel_migrations = { version = "2.3", features = ["postgres"] }
+r2d2 = "0.8"
+# Error handleing
+anyhow = "1"
+thiserror = "2"
+# Fetcher like fetch or axios
+reqwest = { version = "0.13.1", features = ["json", "cookies"] }
+# API Documentation
+utoipa = { version = "5.4", features = ["axum_extras", "chrono"] }
+utoipa-swagger-ui = { version = "9.0.2", features = ["axum", "vendored"] }
+# Timestamps for JWT, Snowflake IDs, refresh token expiry
+chrono = { version = "0.4", features = ["serde"] }
+# Session-based authentication (axum-login) + cookie session store
+# tower-sessions 通过 axum-login 的 re-export (axum_login::tower_sessions) 使用，避免版本双轨
+axum-login = "0.14"
+# async-trait for axum-login's AuthnBackend trait impl
+async-trait = "0.1"
+# 短信签名（阿里云 V2 RPC：HMAC-SHA1 + Base64）
+hmac = "0.12"
+sha1 = "0.10"
+base64 = "0.22"
+# Random number generation (SMS verification codes)
+rand = "0.8"
+# Field validation
+validator = { version = "0.19", features = ["derive"] }
+# Structured logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tracing-appender = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+# ---- 开发编译提速配置 ----
+# 只对本项目包生效：依赖库保持默认（opt 0，已编译产物继续复用，避免全量重编）。
+# 自身代码 opt-level=1 + line-tables-only + incremental：单次改动编译/链接显著变快。
+[profile.dev.package.zhongcai-api]
+opt-level = 1
+debug = "line-tables-only"
+incremental = true

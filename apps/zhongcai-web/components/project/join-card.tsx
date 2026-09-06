@@ -13,8 +13,14 @@ const DELIVERY_OPTIONS = [
 
 type DeliveryKey = (typeof DELIVERY_OPTIONS)[number]["key"];
 
-/** 计划详情右侧 sticky 加入卡片（数量步进 + 交付方式 + 乐观加入）。 */
-export function JoinCard({ project }: { project: ProjectCardProps }) {
+/** 计划详情加入卡片（数量步进 + 交付方式 + 乐观加入）。sticky=false 用于模态框内随内容滚动。 */
+export function JoinCard({
+  project,
+  sticky = true,
+}: {
+  project: ProjectCardProps;
+  sticky?: boolean;
+}) {
   // 最低联采数量（件）即数量步进器的下限
   const minQty = project.minQty;
   const [qty, setQty] = useState(minQty);
@@ -33,7 +39,12 @@ export function JoinCard({ project }: { project: ProjectCardProps }) {
   };
 
   return (
-    <div className="sticky top-20 rounded-lg border border-neutral-200 bg-white p-6 shadow-sm">
+    <div
+      className={cn(
+        "rounded-lg border border-neutral-200 bg-white p-6 shadow-sm",
+        sticky && "sticky top-20",
+      )}
+    >
       {/* 募集进度 */}
       <div className="flex items-end justify-between">
         <div>

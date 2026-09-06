@@ -16,7 +16,7 @@ export default function AdminLoginPage() {
               众采后台登录
             </h1>
             <p className="mt-1 text-sm text-neutral-500">
-              请输入管理员账号密码
+              使用手机号 + 短信验证码登录
             </p>
           </div>
           <LoginForm />

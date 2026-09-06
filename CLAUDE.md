@@ -1,4 +1,4 @@
-# CLAUDE.md �� Agent Entry Point
+# CLAUDE.md �� Agent Entry Point
 
 > This file is auto-loaded by Claude Code. Keep it concise and up-to-date.
 
@@ -8,12 +8,10 @@
 
 ## Tech Stack
 
-<!-- TODO: List main technologies, e.g.:
-- Runtime: Node.js 20 / Python 3.12 / Go 1.22
-- Framework: Next.js 14 / FastAPI / Gin
-- Database: PostgreSQL via Supabase
-- Testing: Vitest / pytest / go test
--->
+- 前端：Next.js 16（App Router, TS, Tailwind 4）
+- 后端：Rust + axum + Diesel + PostgreSQL
+- 认证：axum-login（session）+ 腾讯云短信验证码
+- 数据展示：Excel 驱动（`apps/zhongcai-web/public/data/众采配置.xlsx`）
 
 ## How to Run
 
@@ -52,17 +50,17 @@ See `.harness/docs/plans/active/` for current execution plans.
 ## Multi-Agent Coordination
 
 Multiple agents can work in parallel on the same repo. Coordination is done via the
-shared plan JSON file �� no orchestrator needed.
+shared plan JSON file �� no orchestrator needed.
 
 **Protocol (follow exactly):**
 
-1. Read `.harness/docs/plans/active/` �� find the latest active plan
+1. Read `.harness/docs/plans/active/` �� find the latest active plan
 2. Find a task where `status == "pending"` AND all `dependencies` are `"done"`
 3. **Claim it immediately**: set `status = "in_progress"` in the JSON before doing any work
-   �� this prevents another agent from picking up the same task
+   �� this prevents another agent from picking up the same task
 4. Work on the task, commit to branch `harness/<plan-id>-<task-id>`
 5. When done: set `status = "done"`, add `pr_url`
-6. Go back to step 2 �� pick the next available task
+6. Go back to step 2 �� pick the next available task
 
 **If no pending task is available:** all tasks are either in_progress (another agent has
 them) or blocked by unfinished dependencies. Stop and wait, or notify the human.

@@ -25,17 +25,17 @@
 
 ### 3. 范围
 
-- **包含**：Next.js 全栈、Supabase（Auth/Postgres/Storage）、微信/支付宝支付、电子签简化、Docker 部署
+- **包含**：Next.js 前端、Rust(axum) 后端 + PostgreSQL、腾讯云短信验证码登录、微信/支付宝支付、电子签简化、Docker 部署
 - **不包含**：CI/CD、利润率投票、物流跟踪、供应商入驻体系、第三方资金托管/电子签服务
 
 ## 二、技术栈明细（冻结确认）
 
 | 层 | 选型 | 说明 |
 |----|------|------|
-| 前端框架 | Next.js 14+（App Router） | React + TypeScript 全栈，SSR/CSR 按需 |
-| 认证 | Supabase Auth | 手机号+验证码；供应商免注册（一次性签名令牌） |
-| 数据库 | Supabase 托管 PostgreSQL + Prisma | 强事务一致，管理订单/合同/募集/退款 |
-| 存储 | Supabase Storage | 合同 PDF、产品图片 |
+| 前端框架 | Next.js 16（App Router） | React + TypeScript，SSR/CSR 按需；展示数据 Excel 驱动 |
+| 认证 | axum-login（session）+ 腾讯云短信验证码 | 手机号+验证码登录；供应商免注册（一次性签名令牌） |
+| 数据库 | PostgreSQL（本机 Windows 服务 / 云实例）+ Diesel | 强事务一致，管理订单/合同/募集/退款 |
+| 存储 | 本地文件存储（`public/uploads`） | 合同 PDF、产品图片 |
 | 支付 | 微信支付 + 支付宝 | 服务端下单、异步回调验签 |
 | 资金托管 | 平台对公账户 + 专户台账（MVP） | 募集达标才可动用，未达标 T+3 退款 |
 | 电子签 | 网页确认 + 生成签字 PDF（MVP） | 后续接第三方电子签服务 |
@@ -49,12 +49,11 @@
 
 ```
                      ┌──────────────────────────────┐
-                     │         Next.js App          │
-                     │  (App Router, TS, Prisma)    │
-                     │                              │
-  浏览器 ──HTTPS──▶  │  /plans  /contracts  /orders │──▶ Supabase Auth
-  (用户/供应商)      │  /me     /pay-callback       │──▶ PostgreSQL (Prisma)
-                     │                              │──▶ Supabase Storage
+                     │    zhongcai-web (Next.js)    │
+                     │  (App Router, TS, Tailwind4) │
+  浏览器 ──HTTPS──▶  │  /plans  /contracts  /orders │──▶ zhongcai-api (axum)
+  (用户/供应商)      │  /me     /pay-callback       │      └─▶ PostgreSQL (Diesel)
+                     │  Excel 驱动展示数据          │──▶ 腾讯云短信（验证码）
                      └──────────────┬───────────────┘
                                     │ 支付回调（验签）
                                     ▼
@@ -89,7 +88,7 @@
 
 | 实体 | 关键字段 | 说明 |
 |------|----------|------|
-| User | id, phone, role(initiator/participant) | Supabase Auth 用户 |
+| User | id, phone, role(initiator/participant) | 平台用户（手机号唯一） |
 | Plan | id, productName, spec, targetQty, targetPrice, deadline, status | 联采计划 |
 | Contract | id, planId, status(draft/sent/signed/rejected/expired), priceLocked | 计划采购合同 |
 | SignatureToken | id, contractId, token, expiresAt(72h), signedAt | 供应商一次性签名令牌 |
@@ -141,8 +140,8 @@ draft → sent → signed（价格锁定）
 | 服务器 | 阿里云/腾讯云 ECS（2C4G 起步），Ubuntu 22.04 |
 | 容器 | 单个 Next.js 容器（`next start`），`docker compose` 编排 |
 | 反代/TLS | Nginx + Let's Encrypt 证书（HTTPS 必须，支付回调要求） |
-| 数据库 | Supabase 云托管 PostgreSQL（生产）；本地开发用 Supabase CLI 或 docker postgres |
-| 环境变量 | `DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_KEY`、`WECHAT_*`、`ALIPAY_*` |
+| 数据库 | PostgreSQL（生产云实例；本地本机 Windows 服务 `postgresql-zhongcai`） |
+| 环境变量 | `DATABASE_URL`、`SECRET`、`TENCENTCLOUD_SECRET_ID/KEY`、`SMS_SDK_APP_ID`、`SMS_SIGN_NAME`、`SMS_TEMPLATE_ID`、`WECHAT_*`、`ALIPAY_*` |
 | 回调地址 | `/api/pay/callback/{wechat|alipay}`，白名单 IP 校验 + 签名验签 |
 
 ## 七、风险与决策记录
@@ -157,25 +156,21 @@ draft → sent → signed（价格锁定）
 ## 八、开发环境准备（建议）
 
 ```bash
-# 1. 初始化 Next.js + TypeScript
-npx create-next-app@latest zhongcai --typescript --app --tailwind
+# 1. 初始化 Next.js + TypeScript（已用 nextjs-commerce 模板改造为 apps/zhongcai-web）
+npx create-next-app@latest zhongcai-web --typescript --app --tailwind
 
-# 2. 安装 Prisma + Supabase SDK
-npm i @prisma/client @supabase/supabase-js
-npm i -D prisma
+# 2. 后端（apps/zhongcai-api）：axum + Diesel + PostgreSQL，见 DEVELOPMENT.md §9
+cargo run   # 监听 0.0.0.0:3099，环境变量见 .env.local
 
-# 3. 初始化 Prisma（数据模型见第四节）
-npx prisma init
-# 配置 DATABASE_URL 指向 Supabase Postgres，执行 npx prisma migrate dev
+# 3. 数据库迁移（diesel，本机服务 postgresql-zhongcai）
+run.sh db:migration:run
 
-# 4. Supabase Auth（手机号验证码）
-# 在 Supabase 控制台开启 Phone Auth，配置短信服务商
+# 4. 认证：axum-login 会话 + 腾讯云短信验证码（SMS_MOCK=true 时开发不发真短信）
 
-# 5. 本地开发：Docker 起 Postgres（或 Supabase CLI）
-docker run -d --name pg -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:16
+# 5. 本地开发：PostgreSQL Windows 服务已装（C:/Postgres）
 
 # 6. 运行
-npm run dev
+pnpm dev   # 前端 3000；后端 3099
 ```
 
 ## 九、自检清单

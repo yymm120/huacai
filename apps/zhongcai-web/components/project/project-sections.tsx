@@ -2,17 +2,20 @@
 
 import { ProjectCard, ProjectCardProps } from "components/project/project-card";
 import { cn } from "lib/utils";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-const CATEGORIES = ["全部", "数码家电", "家居生活", "食品生鲜", "美妆个护"];
-
-/** 首页精选区：分类胶囊过滤 + 项目网格（客户端交互）。 */
+/** 首页精选区：分类胶囊过滤 + 项目网格（客户端交互）。分类由数据推导。 */
 export function ProjectSections({
   projects,
 }: {
   projects: ProjectCardProps[];
 }) {
   const [category, setCategory] = useState("全部");
+
+  const categories = useMemo(
+    () => ["全部", ...new Set(projects.map((p) => p.category))],
+    [projects],
+  );
 
   const filtered =
     category === "全部"
@@ -40,7 +43,7 @@ export function ProjectSections({
 
       {/* 分类胶囊 */}
       <div className="no-scrollbar -mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-        {CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const active = category === cat;
           return (
             <button
